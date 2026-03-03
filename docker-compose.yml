@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: splitpay_db_container
+    restart: always
+    environment:
+      POSTGRES_USER: maria  # Change this to your preferred DB username
+      POSTGRES_PASSWORD: your_password
+      POSTGRES_DB: split_pay
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    build: 
+      context: ./backend  # Path to the folder containing your Dockerfile
+      dockerfile: Dockerfile
+    container_name: splitpay_api_container
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=maria
+      - DB_PASSWORD=root
+      - DB_NAME=split_pay
+      - PORT=8000
+    depends_on:
+      - db
+
+volumes:
+  db_data:
