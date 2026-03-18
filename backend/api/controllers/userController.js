@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const bcrypt = require('bcrypt');
 
 // register new user
 exports.registerUser = async (req,res) => {
@@ -7,10 +8,12 @@ exports.registerUser = async (req,res) => {
 
     try {
         // query 
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
         const query = `INSERT INTO users(first_name, surname, email, password )
                         VALUES ($1, $2, $3, $4) 
                         RETURNING id, first_name, surname, email, created_at`;
-        const newUser = await db.one(query, [first_name, surname, email, password]);
+        const newUser = await db.one(query, [first_name, surname, email, hashedPassword]);
         
         res.status(201).json({
             message: "User registered successfully!",
@@ -41,8 +44,8 @@ exports.loginUser = async (req,res) => {
         return res.status(401).json({ message: "Invalid email or password"});
 
     }
-
-    if (user.password === password ) {
+    const passwordMatch = await bcrypt.compare(password, hashedPassword);
+    if (passwordMatch) {
         res.status(200).json({
             message: "User logged in!",
             user: {
